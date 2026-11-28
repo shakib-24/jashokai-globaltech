@@ -1,28 +1,26 @@
 "use client";
 
+import { useI18n } from "../../_i18n/I18nContext";
 import { useState, type FormEvent } from "react";
 import Section from "../ui/Section";
 import SectionHeading from "../ui/SectionHeading";
 
-const COURSE_OPTIONS = [
-  "Japanese N5",
-  "Japanese N4",
-  "Japanese N3",
-  "JFT-Basic",
-  "SSW Application Support",
-];
+const COURSE_IDS = ["n5", "n4", "n3", "jft-basic", "ssw"] as const;
 
 const WHATSAPP_NUMBER = "819020575680";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type FormErrors = {
-  name?: string;
-  email?: string;
-  phone?: string;
-  course?: string;
+  name?: "nameRequired";
+  email?: "emailRequired" | "emailInvalid";
+  phone?: "phoneRequired";
+  course?: "courseRequired";
 };
 
 export default function ContactCta() {
+  const { t } = useI18n();
+  const { ariaLabel, eyebrow, title, description, courseOptions, fields, whatsappTemplate } =
+    t.home.contact;
   const [errors, setErrors] = useState<FormErrors>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -32,35 +30,38 @@ export default function ContactCta() {
     const name = (data.get("name") as string | null)?.trim() ?? "";
     const email = (data.get("email") as string | null)?.trim() ?? "";
     const phone = (data.get("phone") as string | null)?.trim() ?? "";
-    const course = (data.get("course") as string | null)?.trim() ?? "";
+    const courseId = data.get("course");
+    const course = courseOptions[COURSE_IDS.findIndex((id) => id === courseId)];
     const message = (data.get("message") as string | null)?.trim() ?? "";
 
     const nextErrors: FormErrors = {};
-    if (!name) nextErrors.name = "Please enter your full name.";
+    if (!name) nextErrors.name = "nameRequired";
     if (!email) {
-      nextErrors.email = "Please enter your email address.";
+      nextErrors.email = "emailRequired";
     } else if (!EMAIL_PATTERN.test(email)) {
-      nextErrors.email = "Please enter a valid email address.";
+      nextErrors.email = "emailInvalid";
     }
-    if (!phone) nextErrors.phone = "Please enter your phone number.";
-    if (!course) nextErrors.course = "Please select what you're interested in.";
+    if (!phone) nextErrors.phone = "phoneRequired";
+    if (!course) nextErrors.course = "courseRequired";
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const whatsappMessage = `Hello JASHOKAI GlobalTech,
-
-I would like to make an inquiry.
-
-Name: ${name}
-Email: ${email}
-Phone: ${phone}
-Interested In: ${course}
-
-Message:
-${message || "No additional message"}
-
-Thank you.`;
+    const whatsappMessage = [
+      whatsappTemplate.greeting,
+      "",
+      whatsappTemplate.intro,
+      "",
+      `${whatsappTemplate.name}: ${name}`,
+      `${whatsappTemplate.email}: ${email}`,
+      `${whatsappTemplate.phone}: ${phone}`,
+      `${whatsappTemplate.interestedIn}: ${course}`,
+      "",
+      whatsappTemplate.messageHeader,
+      message || whatsappTemplate.noMessage,
+      "",
+      whatsappTemplate.closing,
+    ].join("\n");
 
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappMessage)}`;
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
@@ -68,13 +69,13 @@ Thank you.`;
   }
 
   return (
-    <Section id="contact" background="navy" ariaLabel="Contact Us">
+    <Section id="contact" background="navy" ariaLabel={ariaLabel}>
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[9fr_11fr] lg:gap-16">
         <div className="flex h-full flex-col gap-6">
           <SectionHeading
-            eyebrow="Get In Touch"
-            title="Contact Us"
-            description="Tell us a little about yourself and we'll get back to you to help you choose the right course."
+            eyebrow={eyebrow}
+            title={title}
+            description={description}
             align="left"
             light
           />
@@ -90,7 +91,7 @@ Thank you.`;
         >
           <div className="flex flex-col gap-1.5">
             <label htmlFor="name" className="text-sm font-medium text-navy">
-              Full Name
+              {fields.nameLabel}
             </label>
             <input
               id="name"
@@ -100,18 +101,18 @@ Thank you.`;
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? "name-error" : undefined}
               className="min-h-12 rounded-lg border border-line px-4 text-base text-navy placeholder:text-muted/70 outline-none transition-colors focus:border-gold"
-              placeholder="Your name"
+              placeholder={fields.namePlaceholder}
             />
             {errors.name && (
               <p id="name-error" className="text-sm text-red-600">
-                {errors.name}
+                {fields[errors.name]}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium text-navy">
-              Email Address
+              {fields.emailLabel}
             </label>
             <input
               id="email"
@@ -121,18 +122,18 @@ Thank you.`;
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? "email-error" : undefined}
               className="min-h-12 rounded-lg border border-line px-4 text-base text-navy placeholder:text-muted/70 outline-none transition-colors focus:border-gold"
-              placeholder="your@email.com"
+              placeholder={fields.emailPlaceholder}
             />
             {errors.email && (
               <p id="email-error" className="text-sm text-red-600">
-                {errors.email}
+                {fields[errors.email]}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="phone" className="text-sm font-medium text-navy">
-              Phone Number
+              {fields.phoneLabel}
             </label>
             <input
               id="phone"
@@ -142,50 +143,50 @@ Thank you.`;
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? "phone-error" : undefined}
               className="min-h-12 rounded-lg border border-line px-4 text-base text-navy placeholder:text-muted/70 outline-none transition-colors focus:border-gold"
-              placeholder="Your phone number"
+              placeholder={fields.phonePlaceholder}
             />
             {errors.phone && (
               <p id="phone-error" className="text-sm text-red-600">
-                {errors.phone}
+                {fields[errors.phone]}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="course" className="text-sm font-medium text-navy">
-              Interested In
+              {fields.courseLabel}
             </label>
             <select
               id="course"
               name="course"
-              defaultValue={COURSE_OPTIONS[0]}
+              defaultValue={COURSE_IDS[0]}
               aria-invalid={Boolean(errors.course)}
               aria-describedby={errors.course ? "course-error" : undefined}
               className="min-h-12 rounded-lg border border-line bg-white px-4 text-base text-navy outline-none transition-colors focus:border-gold"
             >
-              {COURSE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
+              {COURSE_IDS.map((id, index) => (
+                <option key={id} value={id}>
+                  {courseOptions[index]}
                 </option>
               ))}
             </select>
             {errors.course && (
               <p id="course-error" className="text-sm text-red-600">
-                {errors.course}
+                {fields[errors.course]}
               </p>
             )}
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="message" className="text-sm font-medium text-navy">
-              Message (optional)
+              {fields.messageLabel}
             </label>
             <textarea
               id="message"
               name="message"
               rows={3}
               className="rounded-lg border border-line px-4 py-3 text-base text-navy placeholder:text-muted/70 outline-none transition-colors focus:border-gold"
-              placeholder="Anything you'd like us to know"
+              placeholder={fields.messagePlaceholder}
             />
           </div>
 
@@ -193,7 +194,7 @@ Thank you.`;
             type="submit"
             className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-base font-semibold text-navy transition-colors duration-200 hover:bg-navy hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
-            Send Inquiry
+            {fields.submitButton}
           </button>
         </form>
       </div>

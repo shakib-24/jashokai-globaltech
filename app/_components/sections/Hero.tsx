@@ -1,9 +1,14 @@
+"use client";
+
+import { useI18n } from "../../_i18n/I18nContext";
 import Image from "next/image";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 import Badge from "../ui/Badge";
 
 export default function Hero() {
+  const { t } = useI18n();
+  const hero = t.home.hero;
   return (
     <section
       id="top"
@@ -32,28 +37,26 @@ export default function Hero() {
 
       <Container className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8">
         <div className="flex flex-col items-start gap-6">
-          <Badge variant="light">Phase 1 · Now Enrolling</Badge>
+          <Badge variant="light">{hero.badge}</Badge>
 
           <h1 className="max-w-xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            Learn Japanese. Build Your Future.
+            {hero.title}
           </h1>
 
           <p className="max-w-lg text-lg font-medium text-gold-light">
-            Start Your Japanese Journey from Jashore
+            {hero.subtitle}
           </p>
 
           <p className="max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-            JASHOKAI GlobalTech currently offers professional, structured
-            Japanese language education — from beginner fundamentals to JLPT
-            and JFT-Basic preparation — guided by qualified teachers.
+            {hero.description}
           </p>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button href="#courses" variant="primary" className="w-full sm:w-auto">
-              View Japanese Courses
+              {hero.primaryCta}
             </Button>
             <Button href="#contact" variant="outline-light" className="w-full sm:w-auto">
-              Contact Us
+              {hero.secondaryCta}
             </Button>
           </div>
         </div>
