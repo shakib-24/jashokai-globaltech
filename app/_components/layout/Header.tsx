@@ -4,33 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandLockup from "./BrandLockup";
 import Container from "../ui/Container";
-
-const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "SSW Support", href: "/apply/ssw" },
-  { label: "Resources", href: "/#jlpt-prep" },
-  { label: "About", href: "/#about" },
-];
-
-const COURSES_LINKS = [
-  { label: "Japanese N5", href: "/courses/n5" },
-  { label: "Japanese N4", href: "/courses/n4" },
-  { label: "JLPT Preparation", href: "/#jlpt-prep" },
-  { label: "JFT-Basic Preparation", href: "/#jlpt-prep" },
-];
-
-const UTILITY_LINKS = [
-  { label: "FAQ", href: "/#faq" },
-  { label: "Blog", href: "#" },
-];
+import { FlagIcon } from "../ui/flags";
+import { IconCheck } from "../ui/icons";
+import { useI18n } from "../../_i18n/I18nContext";
+import type { Locale } from "../../_i18n/types";
 
 const NAV_LINK_CLASS =
   "relative text-sm font-medium text-navy/80 transition-colors hover:text-navy after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-red after:transition-all after:duration-200 hover:after:w-full";
 
-const LANGUAGES = [
-  { code: "EN", flag: "🇬🇧", name: "English" },
-  { code: "JA", flag: "🇯🇵", name: "日本語" },
-  { code: "BN", flag: "🇧🇩", name: "বাংলা" },
+const LANGUAGES: readonly { locale: Locale; name: string }[] = [
+  { locale: "en", name: "English" },
+  { locale: "ja", name: "日本語" },
+  { locale: "bn", name: "বাংলা" },
 ];
 
 function ChevronDown({ className = "" }: { className?: string }) {
@@ -50,7 +35,8 @@ function ChevronDown({ className = "" }: { className?: string }) {
 
 function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(LANGUAGES[0]);
+  const { locale, setLocale, t } = useI18n();
+  const selected = LANGUAGES.find((lang) => lang.locale === locale) ?? LANGUAGES[0];
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,8 +44,15 @@ function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   return (
@@ -69,11 +62,10 @@ function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={t.nav.languageSelectorLabel}
         className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-navy transition-colors hover:text-navy/70"
       >
-        <span className="text-base leading-none" aria-hidden="true">
-          {selected.flag}
-        </span>
+        <FlagIcon locale={selected.locale} className="h-3.5 w-5 shrink-0" />
         {selected.name}
         <ChevronDown className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -86,15 +78,15 @@ function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
           }`}
         >
           {LANGUAGES.map((lang) => {
-            const isSelected = lang.code === selected.code;
+            const isSelected = lang.locale === selected.locale;
             return (
-              <li key={lang.code}>
+              <li key={lang.locale}>
                 <button
                   type="button"
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => {
-                    setSelected(lang);
+                    setLocale(lang.locale);
                     setOpen(false);
                   }}
                   className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-colors hover:bg-offwhite ${
@@ -102,12 +94,10 @@ function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-5 text-center text-base leading-none" aria-hidden="true">
-                      {lang.flag}
-                    </span>
+                    <FlagIcon locale={lang.locale} className="h-3.5 w-5 shrink-0" />
                     {lang.name}
                   </span>
-                  {isSelected && <ChevronDown className="shrink-0 text-red" />}
+                  {isSelected && <IconCheck width={14} height={14} strokeWidth={2.25} className="shrink-0 text-red" />}
                 </button>
               </li>
             );
@@ -118,7 +108,15 @@ function LanguageSelector({ align = "left" }: { align?: "left" | "right" }) {
   );
 }
 
-function CoursesDropdown() {
+type NavLinkItem = { label: string; href: string };
+
+function CoursesDropdown({
+  label,
+  links,
+}: {
+  label: string;
+  links: readonly NavLinkItem[];
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,8 +126,15 @@ function CoursesDropdown() {
     const onClick = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   const cancelClose = () => {
@@ -161,7 +166,7 @@ function CoursesDropdown() {
         aria-expanded={open}
         className={`flex items-center gap-1 ${NAV_LINK_CLASS} ${open ? "text-navy after:w-full" : ""}`}
       >
-        Courses
+        {label}
         <ChevronDown className={`text-navy/50 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -170,8 +175,8 @@ function CoursesDropdown() {
           role="menu"
           className="absolute left-0 top-full z-10 mt-2 w-56 overflow-hidden rounded-2xl border border-line bg-white py-2 shadow-xl"
         >
-          {COURSES_LINKS.map((link) => (
-            <li key={link.label} role="none">
+          {links.map((link) => (
+            <li key={link.href + link.label} role="none">
               <Link
                 href={link.href}
                 role="menuitem"
@@ -188,7 +193,15 @@ function CoursesDropdown() {
   );
 }
 
-function MobileCoursesAccordion({ onNavigate }: { onNavigate: () => void }) {
+function MobileCoursesAccordion({
+  label,
+  links,
+  onNavigate,
+}: {
+  label: string;
+  links: readonly NavLinkItem[];
+  onNavigate: () => void;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -199,13 +212,13 @@ function MobileCoursesAccordion({ onNavigate }: { onNavigate: () => void }) {
         aria-expanded={open}
         className="flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl text-center text-base font-medium text-navy transition-colors hover:bg-offwhite"
       >
-        Courses
+        {label}
         <ChevronDown className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
         <ul className="flex flex-col items-center gap-0.5 pb-1">
-          {COURSES_LINKS.map((link) => (
-            <li key={link.label} className="w-full">
+          {links.map((link) => (
+            <li key={link.href + link.label} className="w-full">
               <Link
                 href={link.href}
                 onClick={onNavigate}
@@ -224,6 +237,26 @@ function MobileCoursesAccordion({ onNavigate }: { onNavigate: () => void }) {
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useI18n();
+
+  const navLinks: readonly NavLinkItem[] = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.sswSupport, href: "/apply/ssw" },
+    { label: t.nav.resources, href: "/#jlpt-prep" },
+    { label: t.nav.about, href: "/#about" },
+  ];
+
+  const coursesLinks: readonly NavLinkItem[] = [
+    { label: t.nav.coursesMenu.n5, href: "/courses/n5" },
+    { label: t.nav.coursesMenu.n4, href: "/courses/n4" },
+    { label: t.nav.coursesMenu.jlptPrep, href: "/#jlpt-prep" },
+    { label: t.nav.coursesMenu.jftPrep, href: "/#jlpt-prep" },
+  ];
+
+  const utilityLinks: readonly NavLinkItem[] = [
+    { label: t.nav.faq, href: "/#faq" },
+    { label: t.nav.blog, href: "#" },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -250,9 +283,9 @@ export default function Header() {
         <Container className="flex h-8 items-center justify-between">
           <LanguageSelector />
           <div className="flex items-center gap-5">
-            {UTILITY_LINKS.map((link) => (
+            {utilityLinks.map((link) => (
               <Link
-                key={link.label}
+                key={link.href + link.label}
                 href={link.href}
                 className="text-xs font-medium text-muted transition-colors hover:text-navy"
               >
@@ -269,14 +302,14 @@ export default function Header() {
           <BrandLockup />
 
           <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
-            {NAV_LINKS.slice(0, 1).map((link) => (
-              <Link key={link.label} href={link.href} className={NAV_LINK_CLASS}>
+            {navLinks.slice(0, 1).map((link) => (
+              <Link key={link.href} href={link.href} className={NAV_LINK_CLASS}>
                 {link.label}
               </Link>
             ))}
-            <CoursesDropdown />
-            {NAV_LINKS.slice(1).map((link) => (
-              <Link key={link.label} href={link.href} className={NAV_LINK_CLASS}>
+            <CoursesDropdown label={t.nav.courses} links={coursesLinks} />
+            {navLinks.slice(1).map((link) => (
+              <Link key={link.href} href={link.href} className={NAV_LINK_CLASS}>
                 {link.label}
               </Link>
             ))}
@@ -287,13 +320,13 @@ export default function Header() {
               href="/#contact"
               className="inline-flex min-h-11 items-center justify-center rounded-full border border-red px-5 text-sm font-semibold text-red transition-colors hover:bg-red/5"
             >
-              Contact
+              {t.nav.contact}
             </Link>
             <Link
               href="/apply"
               className="inline-flex min-h-11 items-center justify-center rounded-full bg-red px-5 text-sm font-semibold text-white transition-colors hover:bg-red-dark"
             >
-              Apply
+              {t.nav.apply}
             </Link>
           </div>
 
@@ -305,7 +338,7 @@ export default function Header() {
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
               className="flex h-11 w-11 items-center justify-center rounded-lg text-navy"
             >
               {menuOpen ? (
@@ -329,8 +362,8 @@ export default function Header() {
           className="border-b border-line bg-white px-5 pb-6 pt-3 lg:hidden"
         >
           <ul className="flex flex-col items-center gap-0.5 py-1">
-            {NAV_LINKS.slice(0, 1).map((link) => (
-              <li key={link.label} className="w-full">
+            {navLinks.slice(0, 1).map((link) => (
+              <li key={link.href} className="w-full">
                 <Link
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
@@ -340,9 +373,13 @@ export default function Header() {
                 </Link>
               </li>
             ))}
-            <MobileCoursesAccordion onNavigate={() => setMenuOpen(false)} />
-            {NAV_LINKS.slice(1).map((link) => (
-              <li key={link.label} className="w-full">
+            <MobileCoursesAccordion
+              label={t.nav.courses}
+              links={coursesLinks}
+              onNavigate={() => setMenuOpen(false)}
+            />
+            {navLinks.slice(1).map((link) => (
+              <li key={link.href} className="w-full">
                 <Link
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
@@ -360,14 +397,14 @@ export default function Header() {
               onClick={() => setMenuOpen(false)}
               className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-red text-sm font-semibold text-red transition-colors hover:bg-red/5"
             >
-              Contact
+              {t.nav.contact}
             </Link>
             <Link
               href="/apply"
               onClick={() => setMenuOpen(false)}
               className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-red text-sm font-semibold text-white transition-colors hover:bg-red-dark"
             >
-              Apply
+              {t.nav.apply}
             </Link>
           </div>
         </nav>

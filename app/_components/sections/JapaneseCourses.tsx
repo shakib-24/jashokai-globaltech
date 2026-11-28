@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "../../_i18n/I18nContext";
 import Image from "next/image";
 import Link from "next/link";
 import Section from "../ui/Section";
@@ -9,78 +12,34 @@ import {
   IconArrowRight,
 } from "../ui/icons";
 
-const COURSES = [
+const COURSE_CARDS = [
   {
-    category: "Japanese Language",
-    title: "N5",
-    level: "Beginner",
     icon: IconFlower,
     accent: "sakura",
     image: "/images/courses/n5.jpg",
-    imageAlt: "Cherry blossoms along a bamboo forest path in Japan",
     objectPosition: "35% 50%",
     href: "/courses/n5",
-    areas: [
-      "Hiragana & Katakana",
-      "Basic Kanji",
-      "Grammar & Vocabulary",
-      "Listening & Speaking",
-      "Practical Japanese",
-    ],
   },
   {
-    category: "Japanese Language",
-    title: "N4",
-    level: "Elementary",
     icon: IconFlower,
     accent: "ocean",
     image: "/images/courses/n4.jpg",
-    imageAlt: "Tokyo Skytree and cherry blossoms lit up at night",
     objectPosition: "50% 40%",
     href: "/courses/n4",
-    areas: [
-      "Expanded Grammar",
-      "Expanded Vocabulary",
-      "Kanji",
-      "Reading & Listening",
-      "Conversation",
-    ],
   },
   {
-    category: "Exam Preparation",
-    title: "JLPT Preparation",
-    level: "All Levels",
     icon: IconGraduationCap,
     accent: "navy",
     image: "/images/courses/jlpt.jpg",
-    imageAlt: "Traditional Japanese temple and pagoda at golden hour",
     objectPosition: "55% 45%",
     href: undefined,
-    areas: [
-      "Grammar & Vocabulary",
-      "Reading Strategy",
-      "Listening Practice",
-      "Practice Tests",
-      "Exam Preparation",
-    ],
   },
   {
-    category: "Practical Japanese",
-    title: "JFT-Basic Preparation",
-    level: "Work-Ready",
     icon: IconBriefcase,
     accent: "palm",
     image: "/images/courses/jft.jpg",
-    imageAlt: "Colorful tulip garden in bloom",
     objectPosition: "50% 60%",
     href: undefined,
-    areas: [
-      "Everyday Japanese",
-      "Workplace Vocabulary",
-      "Listening",
-      "Practical Communication",
-      "Test Preparation",
-    ],
   },
 ] as const;
 
@@ -116,20 +75,22 @@ const ACCENTS = {
 } as const;
 
 export default function JapaneseCourses() {
+  const { t } = useI18n();
+  const courses = t.home.courses;
   return (
     <Section
       id="courses"
       background="white"
-      ariaLabel="Japanese Courses"
+      ariaLabel={courses.ariaLabel}
       className="!py-12 sm:!py-16 lg:!py-20"
     >
       <div className="flex flex-col gap-8">
         <div className="flex flex-col items-center gap-3 text-center">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-            Phase 1 · Active Service
+            {courses.eyebrow}
           </span>
           <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl">
-            Japanese Courses
+            {courses.title}
           </h2>
           <div aria-hidden className="flex items-center gap-2">
             <span className="h-px w-8 bg-gold/50" />
@@ -137,19 +98,19 @@ export default function JapaneseCourses() {
             <span className="h-px w-8 bg-gold/50" />
           </div>
           <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-            Structured Japanese language courses designed for practical
-            communication and exam preparation.
+            {courses.description}
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {COURSES.map((course) => {
+          {COURSE_CARDS.map((card, index) => {
+            const course = { ...card, ...courses.items[index] };
             const Icon = course.icon;
             const accent = ACCENTS[course.accent];
 
             return (
               <div
-                key={course.title}
+                key={card.image}
                 className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm"
               >
                 <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden">
@@ -229,7 +190,7 @@ export default function JapaneseCourses() {
                         href={course.href}
                         className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-gold transition-colors hover:text-navy"
                       >
-                        Learn More
+                        {courses.learnMore}
                         <IconArrowRight width={14} height={14} strokeWidth={2.25} />
                       </Link>
                     )}

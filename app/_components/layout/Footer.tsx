@@ -1,36 +1,16 @@
+"use client";
+
 import Container from "../ui/Container";
 import BrandLockup from "./BrandLockup";
+import { useI18n } from "../../_i18n/I18nContext";
 import {
   CONTACT_EMAIL,
-  LOCATION,
   PHONE_DISPLAY,
   PHONE_NUMBER,
   SOCIAL_LINKS,
   WHATSAPP_DISPLAY,
   buildWhatsAppLink,
 } from "../data/contact";
-
-const EXPLORE_LINKS = [
-  { label: "Home", href: "#top" },
-  { label: "About", href: "/#about" },
-  { label: "Courses", href: "#courses" },
-  { label: "Notice", href: "#notice" },
-  { label: "Contact", href: "#contact" },
-];
-
-const JAPANESE_COURSES = [
-  { name: "N5", desc: "Beginner Level" },
-  { name: "N4", desc: "Elementary Level" },
-  { name: "JLPT", desc: "Exam Preparation" },
-  { name: "JFT-Basic", desc: "Work & Daily Life Japanese" },
-];
-
-const STUDENT_LINKS = [
-  { label: "Study Abroad", href: "#future-opportunities" },
-  { label: "IT Careers", href: "#future-opportunities" },
-  { label: "Resources", href: null },
-  { label: "FAQ", href: "#faq" },
-];
 
 function IconLocation({ className = "" }: { className?: string }) {
   return (
@@ -149,6 +129,30 @@ const navLink = "text-sm text-white/90 transition-colors hover:text-[#f3c869]";
 const studentLink = "text-sm text-white/90 transition-colors hover:text-[#d5b3ff]";
 
 export default function Footer() {
+  const { t } = useI18n();
+
+  const exploreLinks = [
+    { label: t.footer.exploreLinks.home, href: "#top" },
+    { label: t.footer.exploreLinks.about, href: "/#about" },
+    { label: t.footer.exploreLinks.courses, href: "#courses" },
+    { label: t.footer.exploreLinks.notice, href: "#notice" },
+    { label: t.footer.exploreLinks.contact, href: "#contact" },
+  ];
+
+  const japaneseCourses = [
+    { name: t.footer.courseItems.n5Name, desc: t.footer.courseItems.n5Desc },
+    { name: t.footer.courseItems.n4Name, desc: t.footer.courseItems.n4Desc },
+    { name: t.footer.courseItems.jlptName, desc: t.footer.courseItems.jlptDesc },
+    { name: t.footer.courseItems.jftName, desc: t.footer.courseItems.jftDesc },
+  ];
+
+  const studentLinks = [
+    { label: t.footer.studentLinks.studyAbroad, href: "#future-opportunities" },
+    { label: t.footer.studentLinks.itCareers, href: "#future-opportunities" },
+    { label: t.footer.studentLinks.resources, href: null },
+    { label: t.footer.studentLinks.faq, href: "#faq" },
+  ];
+
   return (
     <footer className="relative overflow-hidden bg-navy-dark text-white">
       {/* top accent line + glow */}
@@ -169,9 +173,9 @@ export default function Footer() {
           <div className="flex flex-col gap-3">
             <BrandLockup light />
             <p className="text-sm leading-relaxed text-white/70">
-              Born in Jashore.
+              {t.footer.sloganLine1}
               <br />
-              Built for the world.
+              {t.footer.sloganLine2}
             </p>
             <div className="mt-1 flex items-center gap-3">
               {SOCIALS.map(({ label, href, Icon, bg, border, glow, hoverGlow }) =>
@@ -189,9 +193,9 @@ export default function Footer() {
                 ) : (
                   <span
                     key={label}
-                    aria-label={`${label} (coming soon)`}
+                    aria-label={`${label} (${t.footer.comingSoon})`}
                     aria-disabled="true"
-                    title="Coming soon"
+                    title={t.footer.comingSoon}
                     className={`flex h-11 w-11 cursor-default items-center justify-center rounded-full border ${border} ${bg} text-white ${glow} transition-all duration-200 hover:scale-110 ${hoverGlow}`}
                   >
                     <Icon className="h-[21px] w-[21px]" />
@@ -201,11 +205,11 @@ export default function Footer() {
             </div>
           </div>
 
-          <nav aria-label="Explore" className="flex flex-col gap-3">
-            <h3 className={heading}>Explore</h3>
+          <nav aria-label={t.footer.headings.explore} className="flex flex-col gap-3">
+            <h3 className={heading}>{t.footer.headings.explore}</h3>
             <ul className="flex flex-col gap-2">
-              {EXPLORE_LINKS.map((item) => (
-                <li key={item.label}>
+              {exploreLinks.map((item) => (
+                <li key={item.href}>
                   <a href={item.href} className={navLink}>
                     {item.label}
                   </a>
@@ -214,10 +218,10 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Japanese courses" className="flex flex-col gap-3">
-            <h3 className={heading}>Japanese Courses</h3>
+          <nav aria-label={t.footer.headings.japaneseCourses} className="flex flex-col gap-3">
+            <h3 className={heading}>{t.footer.headings.japaneseCourses}</h3>
             <ul className="flex flex-col gap-2.5">
-              {JAPANESE_COURSES.map((course) => (
+              {japaneseCourses.map((course) => (
                 <li key={course.name}>
                   <a href="#courses" className="text-sm leading-snug text-white/90 transition-colors hover:text-[#f3c869]">
                     <span className="font-semibold text-white">{course.name}</span>
@@ -229,10 +233,10 @@ export default function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Students" className="flex flex-col gap-3">
-            <h3 className={heading}>Students</h3>
+          <nav aria-label={t.footer.headings.students} className="flex flex-col gap-3">
+            <h3 className={heading}>{t.footer.headings.students}</h3>
             <ul className="flex flex-col gap-2">
-              {STUDENT_LINKS.map((item) =>
+              {studentLinks.map((item) =>
                 item.href ? (
                   <li key={item.label}>
                     <a href={item.href} className={studentLink}>
@@ -243,7 +247,7 @@ export default function Footer() {
                   <li key={item.label} className="flex items-center gap-1.5 text-sm text-white/55">
                     {item.label}
                     <span className="rounded-full border border-white/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-white/50">
-                      Soon
+                      {t.footer.studentLinks.soon}
                     </span>
                   </li>
                 )
@@ -252,11 +256,11 @@ export default function Footer() {
           </nav>
 
           <div className="flex flex-col gap-3">
-            <h3 className={heading}>Contact</h3>
+            <h3 className={heading}>{t.footer.headings.contact}</h3>
             <ul className="flex flex-col gap-2.5 text-sm text-white/90">
               <li className="flex items-start gap-2.5">
                 <IconLocation className="mt-0.5 h-4 w-4 shrink-0 text-[#f3c869]/90" />
-                <span className="text-white/80">{LOCATION}</span>
+                <span className="text-white/80">{t.footer.location}</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <IconPhone className="h-4 w-4 shrink-0 text-[#f3c869]/90" />
@@ -267,7 +271,7 @@ export default function Footer() {
               <li className="flex items-center gap-2.5">
                 <IconWhatsApp className="h-4 w-4 shrink-0 text-[#f3c869]/90" />
                 <a
-                  href={buildWhatsAppLink("Hello JASHOKAI GlobalTech, I'd like to know more about your Japanese courses.")}
+                  href={buildWhatsAppLink(t.footer.whatsappMessage)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-[#f3c869]"
@@ -291,9 +295,9 @@ export default function Footer() {
           <p>© {new Date().getFullYear()} JASHOKAI GlobalTech</p>
           <p>
             <a href="#" className="transition-colors hover:text-[#f3c869]">
-              Privacy Policy
+              {t.footer.privacyPolicy}
             </a>{" "}
-            · <a href="#" className="transition-colors hover:text-[#f3c869]">Terms</a>
+            · <a href="#" className="transition-colors hover:text-[#f3c869]">{t.footer.terms}</a>
           </p>
         </Container>
       </div>

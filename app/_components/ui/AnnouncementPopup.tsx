@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { announcement } from "../data/announcement";
+import { useI18n } from "../../_i18n/I18nContext";
 import Badge from "./Badge";
 import {
   IconArrowRight,
@@ -41,6 +42,7 @@ export default function AnnouncementPopup() {
   const notDismissed = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const open = announcement.enabled && notDismissed;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -103,7 +105,7 @@ export default function AnnouncementPopup() {
           ref={closeButtonRef}
           type="button"
           onClick={dismiss}
-          aria-label="Close announcement"
+          aria-label={t.announcement.closeLabel}
           className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-sakura text-white transition-colors motion-reduce:transition-none hover:bg-[#9e3c44] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -118,14 +120,14 @@ export default function AnnouncementPopup() {
 
         <div className="relative text-center">
           <Badge variant="gold" className="mx-auto">
-            {announcement.badge}
+            {t.announcement.badge}
           </Badge>
 
           <h2
             id="announcement-title"
             className="mt-3 px-2 text-2xl font-bold leading-snug text-navy sm:text-3xl"
           >
-            {announcement.title}
+            {t.announcement.title}
           </h2>
 
           <div className="mx-auto my-4 h-px w-12 bg-gradient-to-r from-transparent via-gold to-transparent" />
@@ -134,7 +136,7 @@ export default function AnnouncementPopup() {
             id="announcement-message"
             className="whitespace-pre-line px-2 text-sm leading-relaxed text-navy/80 sm:text-base"
           >
-            {announcement.description}
+            {t.announcement.description}
           </p>
 
           <div className="mt-8 flex flex-col items-center gap-3">
@@ -143,7 +145,7 @@ export default function AnnouncementPopup() {
               onClick={dismiss}
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-gold px-8 text-base font-semibold text-navy transition-all duration-150 motion-reduce:transition-none hover:-translate-y-0.5 hover:bg-gold-light hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold sm:w-auto"
             >
-              {announcement.buttonText}
+              {t.announcement.buttonText}
               <IconArrowRight width={18} height={18} strokeWidth={2} />
             </a>
 
@@ -153,13 +155,13 @@ export default function AnnouncementPopup() {
                 onClick={dismiss}
                 className="text-sm font-medium text-navy/70 underline-offset-4 hover:text-navy hover:underline"
               >
-                {announcement.secondaryText}
+                {t.announcement.secondaryText}
               </a>
             )}
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 sm:grid-cols-4 sm:gap-3">
-            {announcement.trustItems.map((label, index) => {
+            {t.announcement.trustItems.map((label, index) => {
               const Icon = TRUST_ICONS[index] ?? TRUST_ICONS[0];
               return (
                 <div key={label} className="flex flex-col items-center gap-1.5">

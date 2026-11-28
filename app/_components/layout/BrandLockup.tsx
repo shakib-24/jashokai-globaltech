@@ -1,6 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useI18n } from "../../_i18n/I18nContext";
 
 export default function BrandLockup({ light = false }: { light?: boolean }) {
+  const { t } = useI18n();
+
   return (
     <a href="#top" className="flex items-center gap-3">
       <Image
@@ -25,11 +30,11 @@ export default function BrandLockup({ light = false }: { light?: boolean }) {
           <span className="text-gold">Tech</span>
         </span>
         <span
-          className={`hidden text-[9px] font-semibold uppercase leading-none tracking-[0.13em] sm:block ${
+          className={`hidden whitespace-pre text-[9px] font-semibold uppercase leading-none tracking-[0.13em] sm:block ${
             light ? "text-white/60" : "text-muted"
           }`}
         >
-          Languages&nbsp;&nbsp;&nbsp;Study Abroad&nbsp;&nbsp;&nbsp;IT Careers
+          {t.brand.tagline}
         </span>
       </span>
     </a>

@@ -1,12 +1,17 @@
+"use client";
+
+import { useI18n } from "../../_i18n/I18nContext";
 import { buildWhatsAppLink } from "../data/contact";
 
 export default function WhatsAppButton() {
+  const { t } = useI18n();
+
   return (
     <a
-      href={buildWhatsAppLink("Hello JASHOKAI GlobalTech, I'd like to know more about your Japanese courses.")}
+      href={buildWhatsAppLink(t.whatsapp.message)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
+      aria-label={t.whatsapp.ariaLabel}
       className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-palm text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-palm sm:bottom-6 sm:right-6"
     >
       <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
