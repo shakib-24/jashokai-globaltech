@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useI18n } from "../../_i18n/I18nContext";
 
 export default function BrandLockup({ light = false }: { light?: boolean }) {
   const { t } = useI18n();
 
   return (
-    <a href="#top" className="flex items-center gap-3">
+    <Link href="/" className="flex items-center gap-3">
       <Image
         src="/images/logo.png"
         alt="JASHOKAI GlobalTech logo"
@@ -37,6 +38,6 @@ export default function BrandLockup({ light = false }: { light?: boolean }) {
           {t.brand.tagline}
         </span>
       </span>
-    </a>
+    </Link>
   );
 }

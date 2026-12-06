@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useI18n } from "../../../_i18n/I18nContext";
 import { useApplication } from "../_context/ApplicationContext";
-import { STEP_LABELS } from "../_lib/constants";
 import {
   hasErrors,
   hasListErrors,
@@ -28,9 +28,10 @@ import StepReview from "./steps/StepReview";
 
 const EMPTY_LIST_ERRORS: ListErrors = { entries: {} };
 const EMPTY_FIELD_ERRORS: FieldErrors = {};
-const BLOCKED_MESSAGE = "Please complete the required fields above before continuing.";
 
 export default function Wizard() {
+  const { t } = useI18n();
+  const BLOCKED_MESSAGE = t.sswApply.blockedMessage;
   const router = useRouter();
   const { data, step, setStep, maxStepReached, hydrated } = useApplication();
   const [personalErrors, setPersonalErrors] = useState<FieldErrors>(EMPTY_FIELD_ERRORS);
@@ -66,7 +67,7 @@ export default function Wizard() {
   function handleContinue() {
     switch (step) {
       case 0: {
-        const errors = validatePersonal(data.personal);
+        const errors = validatePersonal(data.personal, t.sswApply.validation);
         setPersonalErrors(errors);
         if (hasErrors(errors)) {
           setBlocked(true);
@@ -76,7 +77,7 @@ export default function Wizard() {
         break;
       }
       case 1: {
-        const errors = validateEducation(data.education);
+        const errors = validateEducation(data.education, t.sswApply.validation);
         setEducationErrors(errors);
         if (hasListErrors(errors)) {
           setBlocked(true);
@@ -86,7 +87,7 @@ export default function Wizard() {
         break;
       }
       case 2: {
-        const errors = validateWork(data.workExperience);
+        const errors = validateWork(data.workExperience, t.sswApply.validation);
         setWorkErrors(errors);
         if (hasListErrors(errors)) {
           setBlocked(true);
@@ -96,7 +97,7 @@ export default function Wizard() {
         break;
       }
       case 3: {
-        const errors = validateQualifications(data.qualifications);
+        const errors = validateQualifications(data.qualifications, t.sswApply.validation);
         setQualificationErrors(errors);
         if (hasListErrors(errors)) {
           setBlocked(true);
@@ -106,7 +107,7 @@ export default function Wizard() {
         break;
       }
       case 4: {
-        const errors = validateSSWInfo(data.ssw);
+        const errors = validateSSWInfo(data.ssw, t.sswApply.validation);
         setSSWErrors(errors);
         if (hasErrors(errors)) {
           setBlocked(true);
@@ -116,7 +117,7 @@ export default function Wizard() {
         break;
       }
       case 5: {
-        const errors = validateMotivation(data);
+        const errors = validateMotivation(data, t.sswApply.validation);
         setMotivationErrors(errors);
         if (hasErrors(errors)) {
           setBlocked(true);
@@ -140,7 +141,7 @@ export default function Wizard() {
   if (!hydrated) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted">
-        Loading your application...
+        {t.sswResume.loading}
       </div>
     );
   }
@@ -162,7 +163,8 @@ export default function Wizard() {
           onBack={handleBack}
           onContinue={handleContinue}
           hideBack={step === 0}
-          continueLabel={step === STEP_LABELS.length - 1 ? "Continue to Resume Preview" : "Continue"}
+          backLabel={t.sswApply.backButton}
+          continueLabel={step === t.sswApply.steps.length - 1 ? t.sswApply.submitButton : t.sswApply.nextButton}
           blockedMessage={blocked ? BLOCKED_MESSAGE : undefined}
         />
       </div>

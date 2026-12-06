@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useI18n } from "../../../../_i18n/I18nContext";
 import { useApplicationData } from "../../_context/useApplicationData";
 import { useIsHydrated } from "../../_lib/useIsHydrated";
 import { hasApplicationData } from "../../_lib/applicationStatus";
@@ -23,6 +24,8 @@ function Spinner() {
 }
 
 export default function ResumePageClient() {
+  const { t } = useI18n();
+  const copy = t.sswResume;
   const hydrated = useIsHydrated();
   const application = useApplicationData();
   const [tab, setTab] = useState<Tab>("document");
@@ -65,9 +68,9 @@ export default function ResumePageClient() {
 
   if (!hydrated) {
     return (
-      <Section background="offwhite" ariaLabel="Resume Preview">
+      <Section background="offwhite" ariaLabel={copy.ariaLabel}>
         <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted">
-          Loading your application...
+          {copy.loading}
         </div>
       </Section>
     );
@@ -75,17 +78,16 @@ export default function ResumePageClient() {
 
   if (!hasApplicationData(application)) {
     return (
-      <Section background="offwhite" ariaLabel="Resume Preview">
+      <Section background="offwhite" ariaLabel={copy.ariaLabel}>
         <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-2xl border border-line bg-white p-10 text-center shadow-sm">
           <h1 className="text-xl font-semibold text-navy">
-            Please complete your SSW application first.
+            {copy.emptyTitle}
           </h1>
           <p className="text-sm text-muted">
-            We couldn&apos;t find a saved application on this device. Start or continue your SSW
-            application to generate your Japanese resume.
+            {copy.emptyDescription}
           </p>
           <Button href="/apply/ssw" variant="primary">
-            Go to SSW Application
+            {copy.emptyCta}
           </Button>
         </div>
       </Section>
@@ -95,21 +97,21 @@ export default function ResumePageClient() {
   const isGenerating = pdfStatus === "generating";
 
   return (
-    <Section background="offwhite" ariaLabel="Resume Preview">
+    <Section background="offwhite" ariaLabel={copy.ariaLabel}>
       <div className="mx-auto max-w-4xl pb-28 lg:pb-0">
         <div className="flex flex-col gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-            Japanese Resume Preview
+            {copy.eyebrow}
           </span>
-          <h1 className="text-2xl font-semibold text-navy sm:text-3xl">履歴書 Preview</h1>
+          <h1 className="text-2xl font-semibold text-navy sm:text-3xl">{copy.title}</h1>
           <p className="text-sm text-muted sm:text-base">
-            Please review your information carefully before downloading your 履歴書.
+            {copy.description}
           </p>
         </div>
 
         <div className="mt-6 hidden items-center gap-3 lg:flex">
           <Button href="/apply/ssw" variant="outline">
-            Edit Application
+            {copy.editButton}
           </Button>
         </div>
 
@@ -118,7 +120,7 @@ export default function ResumePageClient() {
             role="alert"
             className="mt-4 rounded-lg border border-sakura/30 bg-sakura/5 px-4 py-3 text-sm text-sakura"
           >
-            We couldn&apos;t generate your document. Please try again.
+            {copy.pdfError}
           </p>
         )}
 
@@ -132,7 +134,7 @@ export default function ResumePageClient() {
               tab === "document" ? "bg-navy text-white" : "border border-line text-navy"
             }`}
           >
-            Resume Preview
+            {copy.tabDocument}
           </button>
           <button
             type="button"
@@ -143,7 +145,7 @@ export default function ResumePageClient() {
               tab === "mobile-review" ? "bg-navy text-white" : "border border-line text-navy"
             }`}
           >
-            Mobile Review
+            {copy.tabMobileReview}
           </button>
         </div>
 
@@ -173,7 +175,7 @@ export default function ResumePageClient() {
               className="gap-2 sm:self-start sm:px-8"
             >
               {isGenerating && <Spinner />}
-              {isGenerating ? "Generating..." : "Download 履歴書"}
+              {isGenerating ? copy.generatingPdf : copy.downloadPdf}
             </Button>
           </section>
         </div>
@@ -184,7 +186,7 @@ export default function ResumePageClient() {
         style={{ paddingBottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
       >
         <Button href="/apply/ssw" variant="outline" className="flex-1">
-          Edit
+          {copy.editButton}
         </Button>
         <Button
           type="button"
@@ -194,7 +196,7 @@ export default function ResumePageClient() {
           className="flex-1 gap-2"
         >
           {isGenerating && <Spinner />}
-          {isGenerating ? "Generating..." : "Download 履歴書"}
+          {isGenerating ? copy.generatingPdf : copy.downloadPdf}
         </Button>
       </div>
     </Section>

@@ -1,6 +1,6 @@
 "use client";
 
-import { STEP_LABELS } from "../_lib/constants";
+import { useI18n } from "../../../_i18n/I18nContext";
 import { IconCheck } from "../../../_components/ui/icons";
 
 export default function ProgressBar({
@@ -12,10 +12,13 @@ export default function ProgressBar({
   maxStepReached: number;
   onStepClick: (index: number) => void;
 }) {
+  const { t } = useI18n();
+  const steps = t.sswApply.steps;
+
   return (
     <nav aria-label="Application progress" className="w-full overflow-x-auto pb-1">
       <ol className="flex min-w-max items-center gap-1 sm:min-w-0 sm:justify-between">
-        {STEP_LABELS.map((label, index) => {
+        {steps.map((label, index) => {
           const isCurrent = index === step;
           const isCompleted = index < step;
           const isReachable = index <= maxStepReached;
@@ -48,7 +51,7 @@ export default function ProgressBar({
                 </span>
                 <span className="hidden sm:inline">{label}</span>
               </button>
-              {index < STEP_LABELS.length - 1 && (
+              {index < steps.length - 1 && (
                 <span className="mx-0.5 h-px w-4 shrink-0 bg-line sm:w-6" aria-hidden="true" />
               )}
             </li>
